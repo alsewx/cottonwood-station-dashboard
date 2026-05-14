@@ -1,0 +1,592 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: weather
+    description: Weather data operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /weather/data-status:
+    get:
+      operationId: getDataStatus
+      tags: [weather]
+      summary: Get live data fetch status
+      responses:
+        "200":
+          description: Data source status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DataStatus"
+  /weather/force-refresh:
+    post:
+      operationId: forceRefresh
+      tags: [weather]
+      summary: Force immediate re-fetch from Google Sheets
+      responses:
+        "200":
+          description: Updated data status after refresh
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DataStatus"
+  /weather/overview:
+    get:
+      operationId: getWeatherOverview
+      tags: [weather]
+      summary: Get weather overview KPIs
+      description: Returns summary statistics for the weather data
+      responses:
+        "200":
+          description: Weather overview stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeatherOverview"
+  /weather/temperature-trend:
+    get:
+      operationId: getTemperatureTrend
+      tags: [weather]
+      summary: Get daily average temperature trend
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 90
+      responses:
+        "200":
+          description: Temperature trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DailyWeatherStat"
+  /weather/humidity-trend:
+    get:
+      operationId: getHumidityTrend
+      tags: [weather]
+      summary: Get daily average humidity trend
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 90
+      responses:
+        "200":
+          description: Humidity trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DailyWeatherStat"
+  /weather/wind-trend:
+    get:
+      operationId: getWindTrend
+      tags: [weather]
+      summary: Get daily average wind speed trend
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 90
+      responses:
+        "200":
+          description: Wind trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DailyWeatherStat"
+  /weather/conditions-breakdown:
+    get:
+      operationId: getConditionsBreakdown
+      tags: [weather]
+      summary: Get breakdown of weather conditions
+      responses:
+        "200":
+          description: Conditions breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ConditionCount"
+  /weather/monthly-stats:
+    get:
+      operationId: getMonthlyStats
+      tags: [weather]
+      summary: Get monthly aggregated statistics
+      responses:
+        "200":
+          description: Monthly statistics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthlyWeatherStat"
+  /weather/pressure-trend:
+    get:
+      operationId: getPressureTrend
+      tags: [weather]
+      summary: Get daily average pressure trend
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 90
+      responses:
+        "200":
+          description: Pressure trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DailyWeatherStat"
+  /weather/recent:
+    get:
+      operationId: getRecentReadings
+      tags: [weather]
+      summary: Get most recent weather readings
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: Recent readings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WeatherReading"
+  /weather/atmospheric/current:
+    get:
+      operationId: getAtmosphericCurrent
+      tags: [weather]
+      summary: Get current atmospheric sounding parameters and 30-day stats
+      responses:
+        "200":
+          description: Current atmospheric state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AtmosphericCurrentState"
+  /weather/storm-events:
+    get:
+      operationId: getStormEvents
+      tags: [weather]
+      summary: Get cross-referenced storm event log (GFS model + station data)
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 200
+      responses:
+        "200":
+          description: Storm event log sorted by date descending
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StormEvent"
+  /weather/atmospheric/trend:
+    get:
+      operationId: getAtmosphericTrend
+      tags: [weather]
+      summary: Get daily atmospheric parameter trend
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 90
+      responses:
+        "200":
+          description: Daily atmospheric trend
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AtmosphericTrendPoint"
+  /weather/wind-rose:
+    get:
+      operationId: getWindRose
+      tags: [weather]
+      summary: Get wind direction distribution for a wind rose chart
+      responses:
+        "200":
+          description: Wind rose direction data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WindRoseSlice"
+  /weather/anomalies:
+    get:
+      operationId: getWeatherAnomalies
+      tags: [weather]
+      summary: Get detected weather anomalies and alerts
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 30
+      responses:
+        "200":
+          description: List of anomaly events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WeatherAnomaly"
+components:
+  schemas:
+    DataStatus:
+      type: object
+      properties:
+        lastFetchAt:
+          type: string
+          nullable: true
+        lastFetchOk:
+          type: boolean
+        rowCount:
+          type: integer
+        source:
+          type: string
+          enum: [google_sheets, local_fallback]
+        fetchError:
+          type: string
+          nullable: true
+        nextRefreshIn:
+          type: integer
+      required:
+        - lastFetchOk
+        - rowCount
+        - source
+        - nextRefreshIn
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    WeatherOverview:
+      type: object
+      properties:
+        totalReadings:
+          type: integer
+        avgTemperature:
+          type: number
+        minTemperature:
+          type: number
+        maxTemperature:
+          type: number
+        avgHumidity:
+          type: number
+        avgWindSpeed:
+          type: number
+        avgPressure:
+          type: number
+        mostCommonCondition:
+          type: string
+        dataStartDate:
+          type: string
+        dataEndDate:
+          type: string
+        location:
+          type: string
+      required:
+        - totalReadings
+        - avgTemperature
+        - minTemperature
+        - maxTemperature
+        - avgHumidity
+        - avgWindSpeed
+        - avgPressure
+        - mostCommonCondition
+        - dataStartDate
+        - dataEndDate
+        - location
+    DailyWeatherStat:
+      type: object
+      properties:
+        date:
+          type: string
+        value:
+          type: number
+        min:
+          type: number
+        max:
+          type: number
+      required:
+        - date
+        - value
+    ConditionCount:
+      type: object
+      properties:
+        condition:
+          type: string
+        count:
+          type: integer
+        percentage:
+          type: number
+      required:
+        - condition
+        - count
+        - percentage
+    MonthlyWeatherStat:
+      type: object
+      properties:
+        month:
+          type: string
+        avgTemperature:
+          type: number
+        avgHumidity:
+          type: number
+        avgWindSpeed:
+          type: number
+        avgPressure:
+          type: number
+        totalReadings:
+          type: integer
+      required:
+        - month
+        - avgTemperature
+        - avgHumidity
+        - avgWindSpeed
+        - avgPressure
+        - totalReadings
+    WeatherReading:
+      type: object
+      properties:
+        time:
+          type: string
+        location:
+          type: string
+        temperature:
+          type: number
+        pressure:
+          type: number
+        conditions:
+          type: string
+        humidity:
+          type: number
+        windSpeed:
+          type: number
+        windDirection:
+          type: number
+      required:
+        - time
+        - location
+        - temperature
+        - conditions
+    AtmosphericRecord:
+      type: object
+      properties:
+        time:        { type: string }
+        cape:        { type: number, nullable: true }
+        cin:         { type: number, nullable: true }
+        dewPointC:   { type: number, nullable: true }
+        ws1000:      { type: number, nullable: true }
+        wd1000:      { type: number, nullable: true }
+        ws925:       { type: number, nullable: true }
+        wd925:       { type: number, nullable: true }
+        ws850:       { type: number, nullable: true }
+        wd850:       { type: number, nullable: true }
+        ws700:       { type: number, nullable: true }
+        wd700:       { type: number, nullable: true }
+        ws500:       { type: number, nullable: true }
+        wd500:       { type: number, nullable: true }
+        shear0_6km:  { type: number, nullable: true }
+        srh0_3km:    { type: number, nullable: true }
+        stormRisk:   { type: integer }
+      required: [time, stormRisk]
+    AtmosphericStats:
+      type: object
+      properties:
+        maxCape:       { type: number, nullable: true }
+        avgCape:       { type: number, nullable: true }
+        avgCin:        { type: number, nullable: true }
+        avgShear0_6km: { type: number, nullable: true }
+        maxShear0_6km: { type: number, nullable: true }
+        avgSrh0_3km:   { type: number, nullable: true }
+        maxSrh0_3km:   { type: number, nullable: true }
+        avgDewPointC:  { type: number, nullable: true }
+        highRiskDays:  { type: integer }
+    AtmosphericCurrentState:
+      type: object
+      properties:
+        loading:  { type: boolean }
+        latest:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/AtmosphericRecord"
+        stats30d:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/AtmosphericStats"
+      required: [loading]
+    StormEvent:
+      type: object
+      properties:
+        date:
+          type: string
+        stormRisk:
+          type: integer
+        confidence:
+          type: string
+          enum: [confirmed, model_only, possible, station_only]
+        maxCape:
+          type: number
+          nullable: true
+        minCin:
+          type: number
+          nullable: true
+        maxShear0_6km:
+          type: number
+          nullable: true
+        maxSrh0_3km:
+          type: number
+          nullable: true
+        maxDewPointC:
+          type: number
+          nullable: true
+        maxWindMph:
+          type: number
+          nullable: true
+        maxTempF:
+          type: number
+          nullable: true
+        minTempF:
+          type: number
+          nullable: true
+        precipReadings:
+          type: integer
+        conditions:
+          type: array
+          items:
+            type: string
+        hasHighWind:
+          type: boolean
+        hasSevereCondition:
+          type: boolean
+        hasFreeze:
+          type: boolean
+        hasHeat:
+          type: boolean
+        summary:
+          type: string
+      required:
+        - date
+        - stormRisk
+        - confidence
+        - precipReadings
+        - conditions
+        - hasHighWind
+        - hasSevereCondition
+        - hasFreeze
+        - hasHeat
+        - summary
+    AtmosphericTrendPoint:
+      type: object
+      properties:
+        date:          { type: string }
+        maxCape:       { type: number, nullable: true }
+        avgCin:        { type: number, nullable: true }
+        avgShear0_6km: { type: number, nullable: true }
+        maxSrh0_3km:   { type: number, nullable: true }
+        maxStormRisk:  { type: integer }
+        avgDewPointC:  { type: number, nullable: true }
+      required: [date, maxStormRisk]
+    WindRoseSlice:
+      type: object
+      properties:
+        direction:
+          type: string
+        bearing:
+          type: number
+        count:
+          type: integer
+        percentage:
+          type: number
+        avgSpeed:
+          type: number
+        maxSpeed:
+          type: number
+        calm:
+          type: integer
+      required:
+        - direction
+        - bearing
+        - count
+        - percentage
+        - avgSpeed
+        - maxSpeed
+        - calm
+    WeatherAnomaly:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [freeze, heat, high_wind, pressure_drop, extreme_rain, snow]
+        severity:
+          type: string
+          enum: [warning, danger]
+        time:
+          type: string
+        value:
+          type: number
+        unit:
+          type: string
+        description:
+          type: string
+        conditions:
+          type: string
+      required:
+        - id
+        - type
+        - severity
+        - time
+        - value
+        - unit
+        - description

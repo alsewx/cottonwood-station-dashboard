@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "kxGNtqYr-jAwsFxZkB-Gd"
+uri = "file://.agents/outputs/cottonwood-weather-analysis.md"
+type = "text"
+title = "Cottonwood Station — Weather Analysis Report"
